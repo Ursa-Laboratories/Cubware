@@ -1,12 +1,12 @@
 # CUB pipetting station
 
-[Download the complete two-plate slicer project](https://github.com/Ursa-Laboratories/Cubware/raw/refs/heads/main/cub/pipetting_station/CubPipettingStation.3mf) · [Illustrated build guide](https://www.ursalabs.ai/assets/docs/cub-pipetting-station.pdf)
+[Download the complete two-plate slicer project](https://github.com/Ursa-Laboratories/Cubware/raw/refs/heads/main/cub/pipetting_station/CubPipettingStation.3mf) · [Download all 22 STLs (.zip)](https://github.com/Ursa-Laboratories/Cubware/raw/refs/heads/main/cub/pipetting_station/CubPipettingStationSTLs.zip) · [Illustrated build guide](https://www.ursalabs.ai/assets/docs/cub-pipetting-station.pdf)
 
 For one Genmitsu 3018-PROVer V2 with an extended Z carriage, a single-channel Sartorius Picus 2 and the required four-slot modular deck. The project opens in Bambu Studio with 22 parts. Plate 1 contains all 13 deck dividers and pucks. Plate 2 contains nine labware, calibration and gantry parts. For another printer, select its profile, arrange the parts to fit its bed and preview each plate.
 
 ## Print inventory
 
-The flat folder also contains one STL per physical piece. To use the STLs, import all 22 as separate objects, in millimeters at 100% scale. Numeric suffixes identify identical copies. Use either the 3MF or the STLs for one build.
+The STL ZIP contains one file per printed piece. Unzip it, select all 22 STLs, and import them into your slicer as separate objects at 100% scale in millimeters. Files ending in `-01`, `-02`, etc. already include the required copies.
 
 | STL filename(s) | Qty | Placement or use | Source mesh |
 | --- | ---: | --- | --- |
