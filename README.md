@@ -5,6 +5,8 @@ source **Cub** and **CubOS** ecosystem. It holds the printable meshes,
 source CAD (`.step`), preview assets, and any per-part documentation needed
 to fabricate hardware for a Cub system.
 
+[CUB pipetting station print kit](cub/pipetting_station/) — all 22 parts for the four-slot 3018-PROVer V2 build, with a single slicer download.
+
 ## Configurations
 
 Cub systems are built on top of an off-the-shelf SainSmart PROVER CNC
