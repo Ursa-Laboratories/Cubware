@@ -25,3 +25,5 @@ for the Cub lives in
 [`../../../cub/instrument_mounts/asmi/`](../../../cub/instrument_mounts/asmi/),
 and the CubXL ASMI wellplate holder is under
 [`../../labware/well_plate_holder/`](../../labware/well_plate_holder/).
+
+See the [experimental Pebble enclosure](../experimental/pebble_nanoindenter/) for a closed housing concept using the Revision 4 attachment points.

@@ -7,6 +7,8 @@ to fabricate hardware for a Cub system.
 
 [Little Dipper print kit](cub/little_dipper/) — all 22 parts for the four-slot 3018-PROVer V2 build, with a single slicer download.
 
+[Experimental Cub XL designs](cubxl/instrument_mounts/experimental/) — Pebble enclosure studies for hardware review.
+
 ## Configurations
 
 Cub systems are built on top of an off-the-shelf SainSmart PROVER CNC
