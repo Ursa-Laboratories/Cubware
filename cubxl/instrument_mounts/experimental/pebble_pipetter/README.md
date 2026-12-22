@@ -37,3 +37,5 @@ blender --background --factory-startup --python-exit-code 1 --python check.py
 ```
 
 Both meshes passed edge checks. The cover cleared the seated reference meshes, including the local pipette model. The release check found no surface intersections in 53 sampled positions with 1.8 mm of prescribed outward motion per tab. This checks available space only. Clip stiffness, durability, print tolerances, optics and physical fit still require testing.
+
+For a complete replacement, see the [direct mount](../pebble_pipetter_direct/).
