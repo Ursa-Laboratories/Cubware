@@ -25,3 +25,5 @@ The design uses the [ASMI Revision 4](../../asmi/) carriage interface. The envel
 3. Review the shell and screw covers in the assembled STEP before developing the retention features.
 
 **Experimental geometry.** The shell joint, sensor restraint, button linkage, cable path and weight reduction still need engineering. The meshes are for shape review. Printing, fit, gantry travel and force response have not been tested.
+
+The [Pebble pipetter](../pebble_pipetter/) adapts the same rounded face to the Cub XL V2 Sartorius clamp.
