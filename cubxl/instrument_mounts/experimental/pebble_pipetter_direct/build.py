@@ -17,8 +17,8 @@ JOINT = list(product((-23.1, 20.7), (-12.8, 7.2)))
 CAMERA_Y = -33.5
 BOARD = list(product((-13.9,13.9), (CAMERA_Y-13.9, CAMERA_Y+13.9)))
 BASE = -57.5
-FACE_Y = -42.4
-SLOPE = .262
+FACE_Y = -57.0
+SOLE = -86.05
 # Tangent seats derived from sections of the Picus 2 grip.
 # Each plane is |Y| = sx*X + sz*Z + intercept + pad allowance.
 SEATS = ((.37,.149,13.78,.85),(-.58,.033,13.59,.89))
@@ -96,98 +96,126 @@ def grip_tool():
         plane=prism([p(-25,-10),p(25,-10),p(25,25),p(-25,25)],V(0,40,0))
         s=s.cut(plane).cut(plane.mirror(V(),Y))
     post=bore(POST,60,(0,0,-65.85))
-    exit_slot=box(-24,24,-17,18.95,20.45,41)
-    return s.fuse(post).fuse(exit_slot).removeSplitter()
+    return s.fuse(post).removeSplitter()
 
 
-def spine(tool):
-    block=box(-30.5,26.5,0,18.4,-23.2,19.5)
-    block=fil(block,6.8,lambda b:b.YLength>18 and b.ZMin>19)
-    block=fil(block,1,at_y(18.4))
-    rear=block.fuse(carriage()).removeSplitter().cut(tool)
-    for x,z in JOINT:
-        rear=rear.cut(bore(2.25,24,(x,-1,z),Y))
-        rear=rear.cut(bore(4.05,12,(x,13.25,z),Y))
-    for x in (-23.1,20.7):
-        rear=rear.cut(bore(2.75,3.1,(x,-.2,-2.8),Y))
-    return solid(rear)
+# Pairs of rear closure screws keep the faces aligned away from the grip.
+BOTTOM_SCREWS = ((-24.35,-69),(24.35,-69))
+TOP_SCREWS = ((-9,105.9),(9,105.9))
 
 
-def wedge(offset):
-    # Front surface rolls into the shoulders. Its section grows towards the camera.
-    low=BASE-1 if offset else BASE
-    high=31.5-offset
-    x0,x1=-30.5+offset,27.5-offset
-    y0=FACE_Y+offset*sqrt(1+SLOPE**2)
-    ymax=-19.1 if offset else 0
-    pts=[(x0,y0+SLOPE*z,z) for z in (low,high)]
-    s=prism(pts+[(x0,ymax,high),(x0,ymax,low)],X*(x1-x0))
-    s=fil(s,21-offset,lambda b:b.YLength>10 and b.ZMin>high-.01)
-    s=fil(s,9.8-offset,lambda b:b.ZLength>40 and b.YMax<-25)
-    s=fil(s,2.75 if not offset else 1.25,flat(low))
+def blank(width, top, y0, y1, inset=0):
+    # Equal left/right radii. The front silhouette has no taper or offset.
+    h = width/2-inset
+    r = (36 if width>80 else 22)-inset
+    s=box(-h,h,y0,y1,SOLE+inset,top-inset)
+    s=fil(s,r,lambda b:b.YLength>1 and b.ZMin>top-inset-.01)
+    s=fil(s,16-inset,lambda b:b.YLength>1 and b.ZMax<SOLE+inset+.01)
+    if y0< -20:
+        s=fil(s,9.5-inset,at_y(y0))
+    else:
+        s=fil(s,5-inset,at_y(y1))
     return s
 
 
-def front(tool):
-    outer=wedge(0)
-    jaw=outer.cut(wedge(3.2))
-    # Open lower pocket. Four integral bosses connect the board to the jaw.
+def camera_bay(jaw):
+    # The camera loads through the open split before the jaws are joined.
+    # Bosses sit inside the lower cavity. The lens and heads are above the sole.
+    cy=CAMERA_Y
+    jaw=jaw.cut(Part.makeCone(13.75,11.7,5.61,V(0,cy,SOLE-.05)))
+    jaw=jaw.cut(bore(11.7,22,(0,cy,SOLE+5.5)))
     for x,y in BOARD:
-        boss=bore(4.65,13.0,(x,y,BASE))
-        outside=-28.4 if x<0 else 25.5
-        rib=box(min(outside,x),max(outside,x),y-1.6,y+1.6,BASE,-45.5)
-        boss=boss.fuse(rib)
-        jaw=jaw.fuse(boss.common(outer))
-        jaw=jaw.fuse(bore(3.40,1.5,(x,y,BASE-1.25)))
-        jaw=jaw.cut(bore(1.7,14.8,(x,y,BASE-2)))
-        jaw=jaw.cut(bore(2.075,7.45,(x,y,BASE-1.3)))
+        foot=bore(3.35,11.8,(x,y,-81.55))
+        jaw=jaw.fuse(foot)
+        jaw=jaw.cut(bore(1.68,20,(x,y,SOLE-1)))
+        jaw=jaw.cut(bore(3.15,3.80,(x,y,SOLE-1)))
+    return jaw
+
+
+def parts(full=False):
+    width,top=(90,111.5) if full else (61,30)
+    w=2.8
+    # A continuous rounded sole surrounds both openings. Recess the cable
+    # into the rear wall above the underside so it exits toward the carriage.
+    outer=blank(width,top,FACE_Y,0)
+    inner=blank(width,top,FACE_Y+w,1,w)
+    low=box(-49,49,-60,30,SOLE+5.5,BASE)
+    mid=box(-49,49,-60,-19.1,BASE-1,top-6)
+    void=low.fuse(mid)
+    high=box(-49,49,-60,30,19.5,102.3 if full else 40)
+    if full:
+        void=void.fuse(high)
+    if full:
+        crown=box(-48,48,-60,-10.5,101,113)
+        void=void.fuse(crown)
+        # Hollow the shoulders beyond the contact block.
+        for x0,x1 in ((-48,-29.5),(29.5,48)):
+            void=void.fuse(box(x0,x1,-40,-3.4,-59,22))
+    jaw=outer.cut(inner.common(void.removeSplitter()))
+    if not full:
+        # Keep the grip and controls above the clamp accessible.
+        notch=box(-52,52,-17,25,19.5,46)
+        notch=fil(notch,4.5,lambda b:b.XLength>95 and b.YMin<-16.9 and b.ZMax<20)
+        jaw=jaw.cut(notch)
+    back_top=top if full else 19.5
+    y_back=24.75 if full else 18.4
+    rear=blank(width,back_top,0,y_back)
+    if full:
+        rear=rear.cut(box(-51,51,18.4,36,-92,19.5))
+    # Original machine-facing channel with lateral access for its fasteners.
+    rear=rear.fuse(carriage()).removeSplitter()
+    cavity=blank(width,back_top,-1,y_back-w,w).common(low)
+    cavity=cavity.common(box(-49,49,-2,15.6,-90,-50))
+    if full:
+        cavity=cavity.fuse(blank(width,back_top,-1,y_back-w,w).common(high))
+    rear=rear.cut(cavity)
+    if full:
+        # Side cavities leave a web beside each load-bearing boss.
+        for side in (-1,1):
+            relief=rounded_rect(30.9,42.2,3.4,26,-55.5,17.4,2.4)
+            if side<0:
+                relief=relief.mirror(V(),X)
+            rear=rear.cut(relief)
+    # Route camera lead rearward beside the shaft.
+    rear=rear.cut(box(11,19,12,24,-65.2,-60.8))
+    # Closure posts have no role in setting the pipette preload.
+    for x,z in BOTTOM_SCREWS:
+        rear=rear.fuse(bore(5.25,17.7,(x,0,z),Y))
+        # Tie both post ends to the structural webs above and below the bay.
+        web=box(x-2.1,x+2.1,-10,15,-81,-56.75)
+        rear=rear.fuse(web.common(box(-48,48,0,18,-84,-55)))
+        jaw=jaw.fuse(web.common(box(-48,48,-11,0,-84,-55)))
+        jaw=jaw.fuse(bore(4.25,10,(x,-10,z),Y))
+    tool=grip_tool()
+    tool=tool.fuse(bore(13.6,18,(0,0,-81)))
+    tool=tool.fuse(bore(10.25,16,(0,0,SOLE-1)))
     jaw=jaw.cut(tool)
+    rear=rear.cut(tool)
     for x,z in JOINT:
+        rear=rear.cut(bore(2.25,24,(x,-1,z),Y))
+        rear=rear.cut(bore(4.05,12,(x,13.25,z),Y))
         jaw=jaw.cut(bore(2.28,15.2,(x,.1,z),-Y))
         jaw=jaw.cut(bore(2.82,8.8,(x,.1,z),-Y))
     for x in (-23.1,20.7):
+        rear=rear.cut(bore(2.75,3.1,(x,-.2,-2.8),Y))
         jaw=jaw.fuse(bore(2.48,2.4,(x,-.2,-2.8),Y))
         jaw=jaw.fuse(Part.makeCone(2.48,2.16,.35,V(x,2.2,-2.8),Y))
-    # A blind pocket holds the inlay. It never bears on the pipette.
-    origin=V(-1.5,FACE_Y+SLOPE*(-26),-26)
-    axis=V(0,1,-SLOPE)
-    axis.normalize()
-    jaw=jaw.cut(Part.makeCylinder(5.95,2.1,origin-axis,axis))
-    dot=Part.makeCylinder(5.74,1.02,origin-axis*.1,axis)
+    for x,z in BOTTOM_SCREWS+(TOP_SCREWS if full else ()):
+        seat=19 if z>0 else 14
+        rear=rear.cut(bore(1.7,30,(x,-1,z),Y)).cut(bore(3.12,11,(x,seat,z),Y))
+        jaw=jaw.cut(bore(2.08,6.6,(x,.1,z),-Y)).cut(bore(1.70,9,(x,.1,z),-Y))
+    jaw=camera_bay(jaw)
+    key_z=-28 if full else -40
+    jaw=jaw.cut(bore(5.95,2.10,(0,FACE_Y-1,key_z),Y))
+    dot=bore(5.74,1.0,(0,FACE_Y+.02,key_z),Y)
     dot=dot.makeFillet(.23,[e for e in dot.Edges if e.Length>30])
-    return solid(jaw),solid(dot)
+    return dict(Spine=solid(rear),Jaw=solid(jaw),Dot=solid(dot))
 
 
-def lower():
-    # Camera board is clamped between four posts and the lens bezel.
-    cy=CAMERA_Y
-    shell=rounded_rect(-22.25,22.25,cy-22.25,cy+22.25,-66.25,BASE-.2,5)
-    shell=fil(shell,2.85,flat(-66.25))
-    pocket=rounded_rect(-19.65,19.65,cy-19.65,cy+19.65,-62.55,-55,1.5)
-    shell=shell.cut(pocket).cut(bore(11.95,20,(0,cy,-70)))
-    # Side lead exit and a rear scallop for the full-diameter moving shaft.
-    shell=shell.cut(box(-24,-18,cy-5.5,cy+5.5,-62.55,-55))
-    notch=box(-8.75,8.75,-15.75,2,-68,-55)
-    notch=fil(notch,2.2,lambda b:b.ZLength>12.9 and b.YMax<-15)
-    shell=shell.cut(notch)
-    for x,y in BOARD:
-        shell=shell.fuse(bore(2.65,2.7,(x,y,-62.95)))
-        shell=shell.cut(bore(1.72,13,(x,y,-68)))
-        shell=shell.cut(bore(3.2,4.0,(x,y,-68)))
-    return solid(shell)
-
-
-def parts():
-    tool=grip_tool()
-    back=spine(tool)
-    face,dot=front(tool)
-    return dict(Spine=back,Jaw=face,Bezel=lower(),Dot=dot)
-
-
-def build(folder):
+def build(folder,full=False):
     folder.mkdir(exist_ok=True,parents=True)
-    shapes=parts()
-    doc=App.newDocument('PebbleDirect')
+    shapes=parts(full)
+    doc=App.newDocument('Pebble')
     try:
         for name,q in shapes.items():
             q.exportStep(str(folder/(name+'.step')))
@@ -200,10 +228,10 @@ def build(folder):
             vol=abs(shapes[a].common(shapes[b]).Volume)
             assert vol<1e-5,(a,b,vol)
         doc.recompute()
-        target=folder/'PebbleDirect.step'
+        target=folder/('PebbleEnclosed.step' if full else 'PebbleDirect.step')
         Part.export(doc.Objects,str(target))
         s=Part.read(str(target))
-        assert len(s.Solids)==4 and s.isValid()
+        assert len(s.Solids)==3 and s.isValid()
     finally:
         App.closeDocument(doc.Name)
 

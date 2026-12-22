@@ -2,11 +2,11 @@
 
 These design studies use a rounded shell, a blue backplate and one circular front detail. They are for review. Use the existing production folders for current hardware.
 
-## [Pebble pipetter · direct mount](pebble_pipetter_direct/)
+## Cub XL V2 pipetters
 
-Two new structural jaws connect the Picus 2 to the XL V2 carriage. The front jaw carries the camera.
+[Short direct mount](pebble_pipetter_direct/) on the left and [fully enclosed mount](pebble_pipetter_enclosed/) on the right. Both use straight, symmetric jaws and a recessed camera. Each replaces the previous clamp.
 
-[![Direct Pebble mount](pebble_pipetter_direct/Mounted.png)](pebble_pipetter_direct/)
+![Direct and fully enclosed Picus 2 mounts, at the same scale](Pipetters.png)
 
 ## [Pebble nanoindenter](pebble_nanoindenter/)
 
